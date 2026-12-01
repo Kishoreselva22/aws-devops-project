@@ -118,4 +118,83 @@ https://github.com/Kishoreselva22/aws-devops-project
 - Understanding Git and GitHub version control.
 - Hands-on experience with Docker image creation and container management.
 - Understanding CI/CD automation using GitHub Actions.
-- Experience
+- Experience publishing and pulling Docker images using Docker Hub.
+- Practical exposure to AWS EC2 during college placement training.
+- Understanding application deployment and container testing.
+
+## AWS Infrastructure Automation with Terraform
+
+As an extension to this project, I practiced AWS infrastructure provisioning using Terraform and Floci, a local AWS emulator.
+
+**Note:** This extension was tested locally using Floci. No real AWS infrastructure was created through Terraform in this lab.
+
+### Tools
+
+- Terraform
+- AWS CLI
+- Floci
+- Docker Compose
+- AWS S3
+- AWS IAM
+- Ubuntu Linux
+
+### Infrastructure
+
+Terraform manages:
+
+- S3 backup bucket
+- S3 bucket versioning
+- Lifecycle configuration for noncurrent object versions (30 days)
+
+Bucket: `kishore-terraform-backup`
+
+### S3 Backup and Recovery
+
+- Uploaded backup objects to S3.
+- Enabled versioning to preserve object versions.
+- Tested uploading multiple versions of the same file.
+- Downloaded the latest version.
+- Recovered an older version using its version ID.
+- Configured a lifecycle rule for noncurrent versions.
+
+### IAM Configuration
+
+Created an IAM user: `devops-backup-user`
+
+Created and attached a custom policy: `DevOpsS3BackupPolicy`
+
+Permissions configured:
+
+- `s3:ListBucket`
+- `s3:GetObject`
+- `s3:PutObject`
+- `s3:DeleteObject`
+
+Configured an AWS CLI profile and verified the IAM identity using STS.
+
+Tested S3 listing, uploading, downloading, and deleting objects using the IAM profile.
+
+**Limitation:** An unauthorized bucket access test was accepted by Floci instead of returning AccessDenied. IAM policy enforcement was not confirmed by this test.
+
+### Terraform Validation
+
+Verified using:
+
+- `terraform init`
+- `terraform validate`
+- `terraform plan`
+- `terraform state list`
+- `terraform fmt -check`
+
+Final plan result: No changes detected.
+
+### Learning Outcomes
+
+- Infrastructure as Code using Terraform
+- AWS S3 object storage
+- S3 versioning and recovery
+- Lifecycle management
+- IAM users and custom policies
+- AWS CLI profiles and STS
+- Infrastructure validation and state management
+- Local AWS service simulation
