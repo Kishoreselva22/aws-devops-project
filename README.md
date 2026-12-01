@@ -198,3 +198,30 @@ Final plan result: No changes detected.
 - AWS CLI profiles and STS
 - Infrastructure validation and state management
 - Local AWS service simulation
+
+## Terraform VPC and EC2 Infrastructure
+
+Terraform configuration manages the following simulated infrastructure in Floci:
+
+- VPC: vpc-0cb6a93e (10.0.0.0/16)
+- Two public subnets
+- Internet Gateway
+- Public route table and associations
+- ALB and EC2 security groups
+- EC2 instance: i-0a15a60340b4f4858
+- Instance type: t2.micro
+- Private IP: 10.0.0.10
+- Reported state: running
+
+### Verification
+
+- Terraform validation successful.
+- Terraform state tracks all infrastructure resources.
+- Final Terraform plan: No changes.
+- AWS CLI used to verify simulated resources.
+
+### Environment Limitation
+
+These resources were created using the local Floci AWS emulator, not a real AWS account. The EC2 running state is simulated. Real AWS deployment, SSH access, and application deployment on EC2 have not been verified.
+
+The GitHub Actions workflow currently builds and pushes Docker images to Docker Hub; automatic EC2 deployment is not configured.
