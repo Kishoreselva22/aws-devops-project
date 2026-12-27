@@ -1,41 +1,107 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A sample web app deployed with AWS and DevOps.">
-  <title>AWS DevOps Deployment</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      padding: 24px; font-family: Arial, sans-serif;
-      color: #172033; background: linear-gradient(135deg, #e8f1ff, #f7f9fc);
-    }
-    main {
-      width: min(720px, 100%); padding: 44px 32px; text-align: center;
-      background: white; border-radius: 18px;
-      box-shadow: 0 16px 48px rgba(25, 45, 80, .12);
-    }
-    .tag { display: inline-block; padding: 8px 13px; border-radius: 999px;
-      color: #075985; background: #e0f2fe; font-size: 13px; font-weight: bold; }
-    h1 { margin: 20px 0 12px; font-size: clamp(30px, 6vw, 48px); }
-    p { color: #536179; line-height: 1.7; }
-    .stack { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-    .stack span { padding: 9px 12px; border: 1px solid #dbe3ef; border-radius: 8px; font-size: 14px; }
-    footer { margin-top: 30px; color: #7b8798; font-size: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS DevOps Infrastructure Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1120;color:#e5e7eb;font-family:Arial,sans-serif}
+header{padding:25px 5%;background:#111c31;border-bottom:1px solid #26344d}
+h1{margin:0;font-size:27px}
+header p{color:#9aabc4;margin:9px 0 0}
+main{max-width:1250px;margin:auto;padding:28px 5%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.status{color:#4ade80;font-size:13px}
+button{background:#2563eb;color:white;border:0;padding:11px 17px;border-radius:8px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:24px 0}
+.card,.panel{background:#151f32;border:1px solid #293750;border-radius:12px;padding:19px}
+.card small{color:#9aabc4}
+.card h2{font-size:25px;margin:12px 0 5px}
+.card p{color:#9aabc4;font-size:13px;margin:0}
+.panel{margin:17px 0}
+.panel h2{font-size:18px;margin:0 0 15px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1425;padding:14px;border-radius:8px;color:#c4d5ed;font-size:12px;max-height:320px;overflow:auto}
+.tag{color:#4ade80}
+.error{color:#f87171}
+footer{text-align:center;color:#718096;padding:25px;font-size:12px}
+</style>
 </head>
 <body>
-  <main>
-    <span class="tag">SUCCESSFULLY DEPLOYED</span>
-    <h1>Hello from AWS Cloud!</h1>
-    <p>This sample website is containerized with Docker and deployed to an AWS EC2 instance through a GitHub Actions CI/CD workflow.</p>
-    <div class="stack">
-      <span>AWS EC2</span><span>Linux</span><span>Docker</span>
-      <span>GitHub Actions</span><span>Nginx</span>
-    </div>
-    <footer>End-to-End Cloud Deployment using AWS and DevOps</footer>
-  </main>
+<header>
+<h1>AWS DevOps Infrastructure Dashboard</h1>
+<p>End-to-End Cloud Deployment Using AWS and DevOps</p>
+</header>
+<main>
+<div class="top">
+<div>
+<strong>Environment: Floci Local AWS Emulator</strong>
+<div class="status" id="connection">Connecting to backend...</div>
+</div>
+<button onclick="loadDashboard()">Refresh Dashboard</button>
+</div>
+<div class="grid" id="cards"></div>
+<div id="details"></div>
+</main>
+<footer>Project 2 | AWS CLI | Terraform | Docker | FastAPI | Nginx</footer>
+<script>
+const api="http://localhost:8000/api/dashboard";
+
+function count(data,key){
+ return data?.[key]?.length ?? 0;
+}
+function ec2Count(data){
+ return (data?.Reservations||[]).reduce((n,r)=>n+(r.Instances||[]).length,0);
+}
+function card(name,value,description){
+ return `<div class="card"><small>${name}</small><h2>${value}</h2><p>${description}</p></div>`;
+}
+function panel(name,section){
+ const ok=section?.status==="success";
+ const content=ok?JSON.stringify(section.data,null,2):section?.error||"No data returned";
+ return `<section class="panel"><h2>${name} <span class="${ok?'tag':'error'}">${ok?'● Connected':'● Error'}</span></h2><pre>${escapeHtml(content)}</pre></section>`;
+}
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+async function loadDashboard(){
+ const connection=document.getElementById("connection");
+ connection.textContent="Refreshing service information...";
+ try{
+  const response=await fetch(api);
+  if(!response.ok) throw new Error("Backend returned HTTP "+response.status);
+  const result=await response.json();
+  const s=result.services;
+  const ec2=ec2Count(s.ec2?.data);
+  const buckets=count(s.s3?.data,"Buckets");
+  const vpcs=count(s.vpcs?.data,"Vpcs");
+  const subnets=count(s.subnets?.data,"Subnets");
+  const users=count(s.iam_users?.data,"Users");
+  const versioned=(s.s3_versioning?.data||[]).filter(x=>x.status==="Enabled").length;
+
+  document.getElementById("cards").innerHTML=
+   card("EC2 Instances",ec2,"Instances returned by Floci")+
+   card("VPCs",vpcs,"Available VPC records")+
+   card("Subnets",subnets,"Subnet records")+
+   card("S3 Buckets",buckets,"Buckets returned by Floci")+
+   card("S3 Versioning",versioned+"/"+buckets,"Buckets with versioning enabled")+
+   card("IAM Users",users,"Users returned by Floci");
+
+  const names=[
+   ["EC2 Instances","ec2"],["VPC Details","vpcs"],
+   ["Subnet Details","subnets"],["Internet Gateways","internet_gateways"],
+   ["Route Tables","route_tables"],["Security Groups","security_groups"],
+   ["S3 Buckets","s3"],["S3 Versioning","s3_versioning"],
+   ["IAM Users","iam_users"]
+  ];
+  document.getElementById("details").innerHTML=names
+   .map(([label,key])=>panel(label,s[key])).join("");
+  connection.textContent="● Connected — data refreshed successfully";
+ }catch(error){
+  connection.innerHTML='<span class="error">● Connection failed: '+escapeHtml(error.message)+'</span>';
+ }
+}
+loadDashboard();
+</script>
 </body>
 </html>

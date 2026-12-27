@@ -1,7 +1,6 @@
 services:
   web:
-    build: .
-    image: aws-devops-web:local
+    image: lobiya/aws-devops-web:latest
     container_name: aws-devops-web
     ports:
       - "8080:80"

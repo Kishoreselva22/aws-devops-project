@@ -1,0 +1,57 @@
+---
+- name: AWS DevOps Local Deployment Automation
+  hosts: localhost
+  connection: local
+  become: false
+
+  vars:
+    project_dir: "{{ playbook_dir }}/.."
+    compose_file: "{{ project_dir }}/docker-compose.yml"
+    app_url: "http://localhost:8080"
+
+  tasks:
+    - name: Check Docker installation
+      command: docker --version
+      changed_when: false
+
+    - name: Check Docker service
+      command: docker info
+      changed_when: false
+
+    - name: Check Floci health
+      uri:
+        url: http://localhost:4566/_localstack/health
+        method: GET
+        status_code: 200
+      register: floci_health
+
+    - name: Check Docker Compose
+      command: docker compose version
+      changed_when: false
+
+    - name: Pull latest image from Docker Hub
+      command: docker compose -f {{ compose_file }} pull
+      args:
+        chdir: "{{ project_dir }}"
+
+    - name: Deploy application
+      command: docker compose -f {{ compose_file }} up -d
+      args:
+        chdir: "{{ project_dir }}"
+
+    - name: Wait for application
+      uri:
+        url: "{{ app_url }}"
+        method: GET
+        status_code: 200
+      register: app_health
+      retries: 10
+      delay: 3
+      until: app_health.status == 200
+
+    - name: Show deployment result
+      debug:
+        msg:
+          - "Floci health: {{ floci_health.status }}"
+          - "Application: {{ app_url }}"
+          - "Docker Hub image deployed successfully!"
